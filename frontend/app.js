@@ -70,6 +70,9 @@ const els = {
   readySize: document.getElementById("readySize"),
   downloadLink: document.getElementById("downloadLink"),
   serverDot: document.getElementById("serverDot"),
+  coldStartNotice: document.getElementById("coldStartNotice"),
+  coldStartText: document.getElementById("coldStartText"),
+  dismissNoticeBtn: document.getElementById("dismissNoticeBtn"),
   settingsBtn: document.getElementById("settingsBtn"),
   settingsModal: document.getElementById("settingsModal"),
   closeSettingsBtn: document.getElementById("closeSettingsBtn"),
@@ -290,6 +293,11 @@ async function checkServerHealth(customUrl = null) {
     const data = await res.json();
     if (!customUrl) {
       els.serverDot.className = "status-dot status-online";
+      if (els.coldStartNotice) {
+        els.coldStartNotice.classList.add("notice-ready");
+        els.coldStartText.innerHTML =
+          "<strong>Serveur réveillé et prêt !</strong> (Astuce : en début de session, le serveur gratuit met parfois 30 à 50 s à démarrer — merci de soutenir un petit dev aux maigres moyens.)";
+      }
     }
     return { ok: true, data };
   } catch (err) {
@@ -504,6 +512,11 @@ els.qualitySelect.addEventListener("change", () => {
 
 els.inspectBtn.addEventListener("click", inspectCurrentUrl);
 els.convertBtn.addEventListener("click", startConversion);
+if (els.dismissNoticeBtn) {
+  els.dismissNoticeBtn.addEventListener("click", () => {
+    els.coldStartNotice.classList.add("hidden");
+  });
+}
 
 // Settings Modal
 function openSettings() {
