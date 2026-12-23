@@ -4,9 +4,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000
 
-# Install FFmpeg and CA certificates for yt-dlp + audio/video transcoding
+# Install FFmpeg, Deno (JS runtime required by yt-dlp for YouTube EJS) and CA certificates
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg ca-certificates && \
+    apt-get install -y --no-install-recommends ffmpeg ca-certificates curl unzip && \
+    curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh -s -- -y && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -141,26 +141,41 @@ def _humanize_yt_dlp_error(exc: Exception) -> str:
 
 def extract_media_info(url: str) -> Dict[str, Any]:
     """Fetch metadata from yt-dlp without downloading the media."""
-    ydl_opts = {
+    base_opts: Dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "skip_download": True,
-        "socket_timeout": 20,
+        "socket_timeout": 25,
+        "retries": 3,
     }
-    try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-            if not info:
-                raise MediaExtractionError("Aucune métadonnée trouvée pour ce lien.")
-            # If yt-dlp returned a playlist-like wrapper with entries, pick the first entry
-            if "entries" in info and info["entries"]:
-                info = next((e for e in info["entries"] if e), info)
-            return info
-    except MediaExtractionError:
-        raise
-    except Exception as exc:
-        raise MediaExtractionError(_humanize_yt_dlp_error(exc)) from exc
+    attempts = [
+        base_opts,
+        {
+            **base_opts,
+            "extractor_args": {
+                "youtube": {"player_client": ["android_vr", "web_safari", "ios", "web"]}
+            },
+        },
+    ]
+    last_exc: Optional[Exception] = None
+    for ydl_opts in attempts:
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+                if not info:
+                    raise MediaExtractionError("Aucune métadonnée trouvée pour ce lien.")
+                # If yt-dlp returned a playlist-like wrapper with entries, pick the first entry
+                if "entries" in info and info["entries"]:
+                    info = next((e for e in info["entries"] if e), info)
+                return info
+        except MediaExtractionError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            if "failed to extract any player response" not in str(exc).lower():
+                break
+    raise MediaExtractionError(_humanize_yt_dlp_error(last_exc or RuntimeError("Erreur inconnue"))) from last_exc
 
 
 def inspect_url(raw_url: str) -> InspectResponse:
