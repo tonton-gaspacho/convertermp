@@ -85,22 +85,34 @@ function loadBackendUrl() {
   return (saved || getDefaultBackendUrl()).replace(/\/+$/, "");
 }
 
-function detectPlatformFromInput(rawUrl) {
+function detectMediaFromInput(rawUrl) {
   const trimmed = (rawUrl || "").trim();
-  if (!trimmed) return null;
+  if (!trimmed) return { platform: null, autoMp4Reason: "" };
   try {
     const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    const host = new URL(normalized).hostname.toLowerCase();
-    if (TWITTER_HOSTS.has(host)) return "twitter";
-    if (YOUTUBE_HOSTS.has(host)) return "youtube";
-    if (INSTAGRAM_HOSTS.has(host)) return "instagram";
-    return null;
+    const parsed = new URL(normalized);
+    const host = parsed.hostname.toLowerCase();
+    const path = parsed.pathname.toLowerCase();
+    if (TWITTER_HOSTS.has(host)) {
+      return { platform: "twitter", autoMp4Reason: "Lien Twitter/X détecté → bascule auto sur MP4" };
+    }
+    if (YOUTUBE_HOSTS.has(host)) {
+      return { platform: "youtube", autoMp4Reason: "" };
+    }
+    if (INSTAGRAM_HOSTS.has(host)) {
+      const isReel = path.includes("/reel/") || path.includes("/reels/");
+      return {
+        platform: "instagram",
+        autoMp4Reason: isReel ? "Reel Instagram détecté → bascule auto sur MP4" : "",
+      };
+    }
+    return { platform: null, autoMp4Reason: "" };
   } catch {
-    return null;
+    return { platform: null, autoMp4Reason: "" };
   }
 }
 
-function setFormat(fmt, { autoSwitched = false } = {}) {
+function setFormat(fmt, { autoSwitched = false, autoReason = "" } = {}) {
   state.format = fmt;
   const isMp3 = fmt === "mp3";
 
@@ -110,6 +122,9 @@ function setFormat(fmt, { autoSwitched = false } = {}) {
   els.btnMp4.setAttribute("aria-checked", String(!isMp3));
 
   els.mp4QualityBox.classList.toggle("hidden", isMp3);
+  if (autoSwitched && autoReason) {
+    els.autoSwitchHint.textContent = autoReason;
+  }
   els.autoSwitchHint.classList.toggle("hidden", !autoSwitched);
 
   updateConvertButtonLabel();
@@ -304,8 +319,12 @@ async function inspectCurrentUrl() {
       body: JSON.stringify({ url: rawUrl }),
     });
     state.lastInspectedUrl = rawUrl;
-    if (data.platform === "twitter" && state.format !== "mp4") {
-      setFormat("mp4", { autoSwitched: true });
+    if (data.recommended_format === "mp4" && state.format !== "mp4") {
+      const reason =
+        data.platform === "twitter"
+          ? "Lien Twitter/X détecté → bascule auto sur MP4"
+          : "Reel Instagram détecté → bascule auto sur MP4";
+      setFormat("mp4", { autoSwitched: true, autoReason: reason });
     }
     renderPreview(data);
     return true;
@@ -418,19 +437,18 @@ async function startConversion() {
   }
 }
 
-// Handle URL typing & paste with automatic Twitter/X -> MP4 switching
+// Handle URL typing & paste with automatic Twitter/X & Instagram Reels -> MP4 switching
 let inspectDebounce = null;
 function handleUrlChanged() {
   const val = els.urlInput.value.trim();
   els.clearBtn.classList.toggle("hidden", !val);
   showError("");
 
-  const platform = detectPlatformFromInput(val);
+  const { platform, autoMp4Reason } = detectMediaFromInput(val);
   updatePlatformBadge(platform);
 
-  if (platform === "twitter") {
-    // Auto-switch to MP4 as soon as a Twitter/X link is detected
-    setFormat("mp4", { autoSwitched: true });
+  if (autoMp4Reason) {
+    setFormat("mp4", { autoSwitched: true, autoReason: autoMp4Reason });
   } else {
     els.autoSwitchHint.classList.add("hidden");
   }

@@ -69,7 +69,9 @@ def parse_media_url(raw_url: str) -> ParsedURL:
         recommended: FormatType = "mp3"
     elif host in INSTAGRAM_HOSTS:
         platform = "instagram"
-        recommended = "mp3"
+        path_lower = (parsed.path or "").lower()
+        is_reel = "/reel/" in path_lower or "/reels/" in path_lower
+        recommended = "mp4" if is_reel else "mp3"
     elif host in TWITTER_HOSTS:
         platform = "twitter"
         recommended = "mp4"

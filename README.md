@@ -4,7 +4,7 @@ Convertisseur audio/vidéo web **Mobile-First & PWA** (PC et smartphone) compati
 
 ## Fonctionnalités
 
-- **Détection intelligente de lien** : coller un lien `twitter.com` ou `x.com` bascule automatiquement le format sur **MP4**.
+- **Détection intelligente de lien** : coller un lien `twitter.com`, `x.com` ou un **Reel Instagram** (`/reel/`, `/reels/`) bascule automatiquement le format sur **MP4**.
 - **Mode MP3 calibré** :
   - Nom de fichier strictement au format `Titre-Auteur.mp3` (nettoyé des caractères interdits).
   - Encodage audio calibré sur le fichier modèle (`44 100 Hz`, stéréo, LAME VBR `-q:a 5` ≈ `130–136 kbps`, soit ~3 Mo pour un titre de 2 min 47 s).
