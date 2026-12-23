@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 from urllib.parse import quote
 
 import yt_dlp
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_allowed_origins, get_cookies_file
 from app.models import (
@@ -39,11 +41,6 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["Content-Disposition"],
 )
-
-
-@app.get("/")
-def root() -> dict:
-    return {"status": "ok", "service": "full-converter-backend"}
 
 
 @app.get("/api/health")
@@ -133,3 +130,8 @@ def api_job_download(job_id: str) -> FileResponse:
             )
         },
     )
+
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

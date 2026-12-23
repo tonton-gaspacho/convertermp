@@ -71,9 +71,6 @@ const els = {
   downloadLink: document.getElementById("downloadLink"),
   serverDot: document.getElementById("serverDot"),
   serverStatusText: document.getElementById("serverStatusText"),
-  coldStartNotice: document.getElementById("coldStartNotice"),
-  coldStartText: document.getElementById("coldStartText"),
-  dismissNoticeBtn: document.getElementById("dismissNoticeBtn"),
 };
 
 function loadBackendUrl() {
@@ -279,7 +276,7 @@ async function apiFetch(path, options = {}) {
 async function checkServerHealth() {
   const target = state.backendUrl;
   els.serverDot.className = "status-dot status-unknown";
-  els.serverStatusText.textContent = "Réveil du serveur...";
+  els.serverStatusText.textContent = "Connexion...";
 
   try {
     const res = await fetch(`${target}/api/health`, { method: "GET" });
@@ -287,11 +284,6 @@ async function checkServerHealth() {
     const data = await res.json();
     els.serverDot.className = "status-dot status-online";
     els.serverStatusText.textContent = "Serveur prêt";
-    if (els.coldStartNotice) {
-      els.coldStartNotice.classList.add("notice-ready");
-      els.coldStartText.innerHTML =
-        "<strong>Serveur prêt !</strong> Merci pour ta patience au démarrage (hébergement gratuit oblige).";
-    }
     return { ok: true, data };
   } catch (err) {
     els.serverDot.className = "status-dot status-offline";
@@ -504,11 +496,6 @@ els.qualitySelect.addEventListener("change", () => {
 
 els.inspectBtn.addEventListener("click", inspectCurrentUrl);
 els.convertBtn.addEventListener("click", startConversion);
-if (els.dismissNoticeBtn) {
-  els.dismissNoticeBtn.addEventListener("click", () => {
-    els.coldStartNotice.classList.add("hidden");
-  });
-}
 
 // Init
 if ("serviceWorker" in navigator) {

@@ -17,6 +17,12 @@ def test_health_endpoint_and_cors_header():
     assert res.headers.get("access-control-allow-origin") == "https://tonton-gaspacho.github.io"
 
 
+def test_root_serves_local_frontend():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "Full Converter" in res.text
+
+
 def test_inspect_twitter_recommends_mp4(monkeypatch):
     fake_info = {
         "title": "Demo clip",
