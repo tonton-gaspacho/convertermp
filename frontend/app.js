@@ -290,7 +290,7 @@ async function checkServerHealth() {
     if (els.coldStartNotice) {
       els.coldStartNotice.classList.add("notice-ready");
       els.coldStartText.innerHTML =
-        "<strong>Serveur réveillé et prêt !</strong> (Astuce : en début de session, le serveur gratuit met parfois 30 à 50 s à démarrer — merci de soutenir un petit dev aux maigres moyens.)";
+        "<strong>Serveur prêt !</strong> Merci pour ta patience au démarrage (hébergement gratuit oblige).";
     }
     return { ok: true, data };
   } catch (err) {
