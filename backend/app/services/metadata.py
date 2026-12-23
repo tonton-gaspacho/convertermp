@@ -53,17 +53,15 @@ def extract_title_and_author(info: Dict[str, Any]) -> Tuple[str, str, Optional[s
         title = raw_title
         author = raw_artist or raw_uploader
 
-        # If title follows "Author - Title" and we don't have an explicit track tag
+        # When explicit track/artist tags are absent, split standard "Author - Title" YouTube titles
+        # (e.g. label channels like RHINO, Warner, lyrics channels, etc.)
         if " - " in raw_title:
             left, right = raw_title.split(" - ", 1)
             left_clean = left.strip()
             right_clean = right.strip()
             if left_clean and right_clean:
-                # Use split when uploader looks generic or matches the left part
-                uploader_norm = _TOPIC_SUFFIX.sub("", raw_uploader).lower()
-                if not author or uploader_norm in left_clean.lower() or left_clean.lower() in uploader_norm:
-                    author = left_clean
-                    title = right_clean
+                author = left_clean
+                title = right_clean
 
     # Clean common YouTube auto-generated suffixes
     author = _TOPIC_SUFFIX.sub("", author).strip()

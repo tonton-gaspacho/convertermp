@@ -57,8 +57,22 @@ class JobManager:
 
     def __init__(self) -> None:
         self._jobs: Dict[str, ConversionJob] = {}
+        self._info_cache: Dict[str, tuple[float, Dict[str, Any]]] = {}
         self._lock = threading.Lock()
         TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+
+    def get_cached_info(self, url: str, max_age_seconds: float = 300.0) -> Optional[Dict[str, Any]]:
+        now = time.time()
+        with self._lock:
+            entry = self._info_cache.get(url)
+            if entry and (now - entry[0]) <= max_age_seconds:
+                return entry[1]
+            self._info_cache.pop(url, None)
+            return None
+
+    def set_cached_info(self, url: str, info: Dict[str, Any]) -> None:
+        with self._lock:
+            self._info_cache[url] = (time.time(), info)
 
     def create_job(self, url: str, fmt: FormatType, quality: str) -> ConversionJob:
         self.cleanup_expired()
@@ -147,6 +161,7 @@ def _base_ydl_opts() -> Dict[str, Any]:
         "noplaylist": True,
         "socket_timeout": 25,
         "retries": 3,
+        "concurrent_fragment_downloads": 4,
     }
     cookies_file = get_cookies_file()
     if cookies_file:
@@ -154,8 +169,13 @@ def _base_ydl_opts() -> Dict[str, Any]:
     return opts
 
 
-def extract_media_info(url: str) -> Dict[str, Any]:
+def extract_media_info(url: str, *, use_cache: bool = False) -> Dict[str, Any]:
     """Fetch metadata from yt-dlp without downloading the media."""
+    if use_cache:
+        cached = job_manager.get_cached_info(url)
+        if cached is not None:
+            return cached
+
     base_opts = {**_base_ydl_opts(), "skip_download": True, "quiet": False, "no_warnings": False}
     has_cookies = "cookiefile" in base_opts
     fallback_clients = ["web", "mweb", "tv"] if has_cookies else ["tv", "mweb", "android_vr", "web"]
@@ -176,6 +196,7 @@ def extract_media_info(url: str) -> Dict[str, Any]:
                 # If yt-dlp returned a playlist-like wrapper with entries, pick the first entry
                 if "entries" in info and info["entries"]:
                     info = next((e for e in info["entries"] if e), info)
+                job_manager.set_cached_info(url, info)
                 return info
         except MediaExtractionError:
             raise
@@ -280,7 +301,7 @@ def run_conversion_job(job_id: str) -> None:
             message="Analyse des métadonnées...",
         )
         parsed = parse_media_url(job.url)
-        info = extract_media_info(parsed.normalized_url)
+        info = extract_media_info(parsed.normalized_url, use_cache=True)
         title, author, album = extract_title_and_author(info)
         thumbnail_url = info.get("thumbnail")
         if not thumbnail_url and info.get("thumbnails"):

@@ -40,6 +40,18 @@ def test_extract_title_and_author_strips_noise_brackets():
     assert build_mp3_filename(title, author) == "Bad Reputation-Joan Jett.mp3"
 
 
+def test_extract_title_and_author_splits_artist_title_on_label_channel():
+    info = {
+        "title": "Frankie Valli - Can't Take My Eyes Off You (Official Audio)",
+        "uploader": "RHINO",
+        "channel": "RHINO",
+    }
+    title, author, _ = extract_title_and_author(info)
+    assert title == "Can't Take My Eyes Off You"
+    assert author == "Frankie Valli"
+    assert build_mp3_filename(title, author) == "Can't Take My Eyes Off You-Frankie Valli.mp3"
+
+
 def test_estimate_mp3_size_matches_reference_order_of_magnitude():
     # Reference file: exemple/Bad Reputation-Joan Jett.mp3 -> 167.16s, ~2.87 MiB (3.01 MB)
     est = estimate_mp3_size_mb(167.16)
