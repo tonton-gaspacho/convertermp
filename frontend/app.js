@@ -70,22 +70,14 @@ const els = {
   readySize: document.getElementById("readySize"),
   downloadLink: document.getElementById("downloadLink"),
   serverDot: document.getElementById("serverDot"),
+  serverStatusText: document.getElementById("serverStatusText"),
   coldStartNotice: document.getElementById("coldStartNotice"),
   coldStartText: document.getElementById("coldStartText"),
   dismissNoticeBtn: document.getElementById("dismissNoticeBtn"),
-  settingsBtn: document.getElementById("settingsBtn"),
-  settingsModal: document.getElementById("settingsModal"),
-  closeSettingsBtn: document.getElementById("closeSettingsBtn"),
-  backendUrlInput: document.getElementById("backendUrlInput"),
-  backendTestResult: document.getElementById("backendTestResult"),
-  resetBackendBtn: document.getElementById("resetBackendBtn"),
-  testBackendBtn: document.getElementById("testBackendBtn"),
-  saveBackendBtn: document.getElementById("saveBackendBtn"),
 };
 
 function loadBackendUrl() {
-  const saved = localStorage.getItem(APP_CONFIG.STORAGE_KEY_BACKEND_URL);
-  return (saved || getDefaultBackendUrl()).replace(/\/+$/, "");
+  return getDefaultBackendUrl().replace(/\/+$/, "");
 }
 
 function detectMediaFromInput(rawUrl) {
@@ -277,32 +269,33 @@ async function apiFetch(path, options = {}) {
   } catch (err) {
     if (err instanceof TypeError) {
       throw new Error(
-        `Serveur hors ligne ou inaccessible (${state.backendUrl}). Vérifiez l'URL dans les paramètres.`
+        "Le serveur est encore en train de se réveiller ou est hors ligne. Réessayez dans quelques secondes."
       );
     }
     throw err;
   }
 }
 
-async function checkServerHealth(customUrl = null) {
-  const target = (customUrl || state.backendUrl).replace(/\/+$/, "");
+async function checkServerHealth() {
+  const target = state.backendUrl;
+  els.serverDot.className = "status-dot status-unknown";
+  els.serverStatusText.textContent = "Réveil du serveur...";
+
   try {
     const res = await fetch(`${target}/api/health`, { method: "GET" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (!customUrl) {
-      els.serverDot.className = "status-dot status-online";
-      if (els.coldStartNotice) {
-        els.coldStartNotice.classList.add("notice-ready");
-        els.coldStartText.innerHTML =
-          "<strong>Serveur réveillé et prêt !</strong> (Astuce : en début de session, le serveur gratuit met parfois 30 à 50 s à démarrer — merci de soutenir un petit dev aux maigres moyens.)";
-      }
+    els.serverDot.className = "status-dot status-online";
+    els.serverStatusText.textContent = "Serveur prêt";
+    if (els.coldStartNotice) {
+      els.coldStartNotice.classList.add("notice-ready");
+      els.coldStartText.innerHTML =
+        "<strong>Serveur réveillé et prêt !</strong> (Astuce : en début de session, le serveur gratuit met parfois 30 à 50 s à démarrer — merci de soutenir un petit dev aux maigres moyens.)";
     }
     return { ok: true, data };
   } catch (err) {
-    if (!customUrl) {
-      els.serverDot.className = "status-dot status-offline";
-    }
+    els.serverDot.className = "status-dot status-offline";
+    els.serverStatusText.textContent = "Serveur hors ligne";
     return { ok: false, error: err.message };
   }
 }
@@ -516,52 +509,6 @@ if (els.dismissNoticeBtn) {
     els.coldStartNotice.classList.add("hidden");
   });
 }
-
-// Settings Modal
-function openSettings() {
-  els.backendUrlInput.value = state.backendUrl;
-  els.backendTestResult.textContent = "";
-  els.backendTestResult.className = "test-result";
-  els.settingsModal.classList.remove("hidden");
-}
-
-function closeSettings() {
-  els.settingsModal.classList.add("hidden");
-}
-
-els.settingsBtn.addEventListener("click", openSettings);
-els.closeSettingsBtn.addEventListener("click", closeSettings);
-els.settingsModal.addEventListener("click", (e) => {
-  if (e.target === els.settingsModal) closeSettings();
-});
-
-els.resetBackendBtn.addEventListener("click", () => {
-  els.backendUrlInput.value = getDefaultBackendUrl();
-});
-
-els.testBackendBtn.addEventListener("click", async () => {
-  const candidate = els.backendUrlInput.value.trim().replace(/\/+$/, "");
-  if (!candidate) return;
-  els.backendTestResult.textContent = "Test de connexion...";
-  els.backendTestResult.className = "test-result";
-  const res = await checkServerHealth(candidate);
-  if (res.ok) {
-    els.backendTestResult.textContent = `Connecté (yt-dlp ${res.data.yt_dlp_version || "OK"})`;
-    els.backendTestResult.className = "test-result ok";
-  } else {
-    els.backendTestResult.textContent = "Impossible de joindre le serveur à cette adresse.";
-    els.backendTestResult.className = "test-result err";
-  }
-});
-
-els.saveBackendBtn.addEventListener("click", () => {
-  const candidate = els.backendUrlInput.value.trim().replace(/\/+$/, "");
-  if (!candidate) return;
-  state.backendUrl = candidate;
-  localStorage.setItem(APP_CONFIG.STORAGE_KEY_BACKEND_URL, candidate);
-  closeSettings();
-  checkServerHealth();
-});
 
 // Init
 if ("serviceWorker" in navigator) {

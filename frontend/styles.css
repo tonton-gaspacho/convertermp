@@ -90,49 +90,35 @@ html, body {
   margin-top: 2px;
 }
 
-.icon-btn {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+.server-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
-}
-
-.icon-btn:hover {
-  background: var(--surface-elevated);
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-.icon-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
-.icon-btn.small {
-  width: 34px;
-  height: 34px;
-  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .status-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  border: 1.5px solid var(--surface);
+  flex-shrink: 0;
 }
 
-.status-online { background: var(--success); }
+.status-online { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
 .status-offline { background: var(--danger); }
-.status-unknown { background: var(--warning); }
+.status-unknown { background: var(--warning); animation: pulse-dot 1.2s ease-in-out infinite; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
 
 /* Friendly Cold-Start Notice */
 .notice-banner {
