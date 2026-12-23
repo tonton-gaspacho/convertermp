@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="Full Converter — Convertisseur MP3 & MP4 rapide pour YouTube, Instagram et Twitter / X." />
+  <title>Full Converter</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" />
+            <path d="M5 19h14" />
+          </svg>
+        </div>
+        <div>
+          <h1>Full Converter</h1>
+          <p class="subtitle">YouTube · Instagram · Twitter / X</p>
+        </div>
+      </div>
+
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Paramètres du serveur" title="Paramètres du serveur">
+        <span id="serverDot" class="status-dot status-unknown" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="main-card">
+      <!-- URL Input -->
+      <section class="input-section">
+        <label for="urlInput" class="field-label">Collez votre lien</label>
+        <div class="url-row">
+          <input
+            id="urlInput"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://youtube.com/watch?v=... ou x.com/..."
+            aria-describedby="urlHint"
+          />
+          <button id="pasteBtn" class="ghost-btn" type="button" title="Coller depuis le presse-papiers">
+            Coller
+          </button>
+          <button id="clearBtn" class="ghost-btn hidden" type="button" aria-label="Effacer">
+            ✕
+          </button>
+        </div>
+        <div id="urlHint" class="url-hint">
+          <span id="platformBadge" class="badge hidden"></span>
+          <span id="autoSwitchHint" class="auto-hint hidden">Lien Twitter/X détecté → bascule auto sur MP4</span>
+        </div>
+      </section>
+
+      <!-- Format Toggle -->
+      <section class="format-section">
+        <div class="segmented-control" role="radiogroup" aria-label="Format de sortie">
+          <button
+            id="btnMp3"
+            class="segment active"
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-format="mp3"
+          >
+            <span class="seg-title">MP3</span>
+            <span class="seg-sub">Audio + Pochette</span>
+          </button>
+          <button
+            id="btnMp4"
+            class="segment"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-format="mp4"
+          >
+            <span class="seg-title">MP4</span>
+            <span class="seg-sub">Vidéo H.264 / AAC</span>
+          </button>
+        </div>
+
+        <!-- MP4 Quality Selector (neutral default = 720p) -->
+        <div id="mp4QualityBox" class="quality-box hidden">
+          <label for="qualitySelect" class="field-label">Qualité vidéo &amp; poids estimé</label>
+          <div class="select-wrap">
+            <select id="qualitySelect" aria-label="Qualité MP4">
+              <option value="360p">360p — Estimation après analyse</option>
+              <option value="720p" selected>720p (par défaut) — Estimation après analyse</option>
+              <option value="1080p">1080p — Estimation après analyse</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error Banner -->
+      <div id="errorBanner" class="alert alert-error hidden" role="alert"></div>
+
+      <!-- Inspecting Skeleton -->
+      <div id="inspectLoader" class="inspect-loader hidden" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Analyse du lien et récupération des métadonnées...</span>
+      </div>
+
+      <!-- Media Preview Card -->
+      <section id="previewCard" class="preview-card hidden" aria-live="polite">
+        <div class="preview-thumb-wrap">
+          <img id="previewThumb" src="" alt="Pochette du média" />
+          <span id="previewDuration" class="duration-pill hidden"></span>
+        </div>
+        <div class="preview-meta">
+          <h2 id="previewTitle" class="preview-title"></h2>
+          <p id="previewAuthor" class="preview-author"></p>
+          <div id="previewFileInfo" class="preview-file-info"></div>
+        </div>
+      </section>
+
+      <!-- Progress Box -->
+      <section id="progressBox" class="progress-box hidden" aria-live="polite">
+        <div class="progress-header">
+          <span id="progressLabel">Préparation...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <div class="actions">
+        <button id="inspectBtn" class="secondary-btn" type="button">
+          Analyser le lien
+        </button>
+        <button id="convertBtn" class="primary-btn" type="button">
+          Convertir en MP3
+        </button>
+      </div>
+
+      <!-- Download Ready Box -->
+      <div id="downloadReadyBox" class="download-ready hidden">
+        <div class="download-ready-text">
+          <strong id="readyFilename"></strong>
+          <span id="readySize"></span>
+        </div>
+        <a id="downloadLink" class="download-btn" href="#" download>
+          Télécharger
+        </a>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>MP3 calibré ~136 kbps · 44.1 kHz · ID3v2 + Pochette 500×500</span>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Configuration du serveur</h2>
+        <button id="closeSettingsBtn" class="icon-btn small" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <p class="modal-desc">
+        Indiquez l'URL de votre backend API (Render, Railway, Fly.io ou local).
+      </p>
+      <label for="backendUrlInput" class="field-label">URL du backend</label>
+      <input
+        id="backendUrlInput"
+        type="url"
+        placeholder="https://full-converter-backend.onrender.com"
+        spellcheck="false"
+      />
+      <div id="backendTestResult" class="test-result"></div>
+      <div class="modal-actions">
+        <button id="resetBackendBtn" class="ghost-btn" type="button">Réinitialiser</button>
+        <button id="testBackendBtn" class="secondary-btn" type="button">Tester</button>
+        <button id="saveBackendBtn" class="primary-btn" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

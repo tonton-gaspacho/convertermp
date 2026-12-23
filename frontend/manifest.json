@@ -1,0 +1,19 @@
+{
+  "name": "Full Converter",
+  "short_name": "FullConv",
+  "description": "Convertisseur MP3 / MP4 rapide pour YouTube, Instagram et Twitter / X",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

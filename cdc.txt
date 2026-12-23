@@ -1,0 +1,8 @@
+fichier mp3 comme celui de l'exemple :
+titre-auteur
+affiche avec l'image de la musique ou de l'album associé si nécessaire.
+format pour que ça ait cet ordre de grandeur de poids
+
+si on mets un lien twitter, ça doit automatiquement se mettre sur le toggle mp4 (par habitude).
+Si on veut convertir en mp4, il faut proposer différentes qualités (360,720,1080) et une estimation du poids que ça prendrait sur un menu déroulant, la position neutre étant 720p.
+
