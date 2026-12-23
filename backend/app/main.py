@@ -41,6 +41,11 @@ app.add_middleware(
 )
 
 
+@app.get("/")
+def root() -> dict:
+    return {"status": "ok", "service": "full-converter-backend"}
+
+
 @app.get("/api/health")
 def health_check() -> dict:
     return {
