@@ -205,14 +205,13 @@ function updateQualityDropdown(qualities, defaultQuality = "720p") {
   for (const item of list) {
     const opt = document.createElement("option");
     opt.value = item.quality;
-    const defaultTag = item.quality === "720p" ? " (par défaut)" : "";
     if (!item.available) {
       opt.disabled = true;
       opt.textContent = `${item.quality} — Indisponible`;
     } else if (item.estimated_mb != null) {
-      opt.textContent = `${item.quality}${defaultTag} — ${formatMb(item.estimated_mb)}`;
+      opt.textContent = `${item.quality} — ${formatMb(item.estimated_mb)}`;
     } else {
-      opt.textContent = `${item.quality}${defaultTag}`;
+      opt.textContent = `${item.quality}`;
     }
     els.qualitySelect.appendChild(opt);
   }
