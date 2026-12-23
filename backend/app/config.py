@@ -51,7 +51,8 @@ def get_cookies_file() -> Path | None:
     raw_cookies = (os.getenv("YOUTUBE_COOKIES") or os.getenv("YTDLP_COOKIES") or "").strip()
     if not raw_cookies:
         return None
+    normalized = raw_cookies.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\r\n", "\n")
     TEMP_ROOT.mkdir(parents=True, exist_ok=True)
     cookies_path = TEMP_ROOT / "cookies.txt"
-    cookies_path.write_text(raw_cookies + "\n", encoding="utf-8")
+    cookies_path.write_text(normalized + "\n", encoding="utf-8")
     return cookies_path

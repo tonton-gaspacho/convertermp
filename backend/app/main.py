@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from app.config import get_allowed_origins
+from app.config import get_allowed_origins, get_cookies_file
 from app.models import (
     ConvertRequest,
     ConvertStartResponse,
@@ -48,10 +48,21 @@ def root() -> dict:
 
 @app.get("/api/health")
 def health_check() -> dict:
+    cookies_file = get_cookies_file()
+    cookie_entries = 0
+    if cookies_file and cookies_file.exists():
+        cookie_entries = sum(
+            1
+            for line in cookies_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        )
     return {
         "status": "ok",
         "service": "full-converter-backend",
         "ffmpeg_available": shutil.which("ffmpeg") is not None,
+        "deno_available": shutil.which("deno") is not None,
+        "cookies_configured": cookies_file is not None,
+        "cookie_entries": cookie_entries,
         "yt_dlp_version": yt_dlp.version.__version__,
     }
 

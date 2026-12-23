@@ -156,14 +156,14 @@ def _base_ydl_opts() -> Dict[str, Any]:
 
 def extract_media_info(url: str) -> Dict[str, Any]:
     """Fetch metadata from yt-dlp without downloading the media."""
-    base_opts = {**_base_ydl_opts(), "skip_download": True}
+    base_opts = {**_base_ydl_opts(), "skip_download": True, "quiet": False, "no_warnings": False}
+    has_cookies = "cookiefile" in base_opts
+    fallback_clients = ["web", "mweb", "tv"] if has_cookies else ["tv", "mweb", "android_vr", "web"]
     attempts = [
         base_opts,
         {
             **base_opts,
-            "extractor_args": {
-                "youtube": {"player_client": ["tv", "mweb", "android_vr", "web"]}
-            },
+            "extractor_args": {"youtube": {"player_client": fallback_clients}},
         },
     ]
     last_exc: Optional[Exception] = None
