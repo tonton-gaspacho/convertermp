@@ -100,6 +100,7 @@ GitHub Pages ne pouvant héberger que des fichiers statiques, le backend doit ê
    - **Health Check Path** : `/api/health`
 4. Ajoutez la variable d'environnement :
    - `ALLOWED_ORIGINS` = `https://tonton-gaspacho.github.io`
+   - *(Recommandé si YouTube bloque l'IP Render)* `YOUTUBE_COOKIES` = contenu d'un fichier `cookies.txt` exporté depuis une session YouTube (format Netscape).
 5. Lancez le déploiement et copiez l'URL générée (ex. `https://full-converter-backend.onrender.com`).
 
 ### Option B — Railway

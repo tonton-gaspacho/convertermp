@@ -51,3 +51,19 @@ def test_inspect_private_video_returns_422(monkeypatch):
     res = client.post("/api/inspect", json={"url": "https://www.youtube.com/watch?v=private123"})
     assert res.status_code == 422
     assert "privée" in res.json()["detail"]
+
+
+def test_get_cookies_file_from_env(monkeypatch, tmp_path):
+    from app import config
+
+    monkeypatch.setattr(config, "TEMP_ROOT", tmp_path)
+    monkeypatch.delenv("YOUTUBE_COOKIES", raising=False)
+    monkeypatch.delenv("YTDLP_COOKIES", raising=False)
+    assert config.get_cookies_file() is None
+
+    sample = "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tPREF\ttz=UTC"
+    monkeypatch.setenv("YOUTUBE_COOKIES", sample)
+    path = config.get_cookies_file()
+    assert path is not None
+    assert path.exists()
+    assert "PREF" in path.read_text(encoding="utf-8")

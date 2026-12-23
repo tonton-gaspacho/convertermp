@@ -17,6 +17,7 @@ from app.config import (
     MP3_SAMPLE_RATE,
     MP3_VBR_QUALITY,
     TEMP_ROOT,
+    get_cookies_file,
 )
 from app.models import FormatType, InspectResponse, JobStatusType
 from app.services.metadata import (
@@ -139,22 +140,29 @@ def _humanize_yt_dlp_error(exc: Exception) -> str:
     return f"Impossible de récupérer le média : {str(exc).splitlines()[0]}"
 
 
-def extract_media_info(url: str) -> Dict[str, Any]:
-    """Fetch metadata from yt-dlp without downloading the media."""
-    base_opts: Dict[str, Any] = {
+def _base_ydl_opts() -> Dict[str, Any]:
+    opts: Dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "skip_download": True,
         "socket_timeout": 25,
         "retries": 3,
     }
+    cookies_file = get_cookies_file()
+    if cookies_file:
+        opts["cookiefile"] = str(cookies_file)
+    return opts
+
+
+def extract_media_info(url: str) -> Dict[str, Any]:
+    """Fetch metadata from yt-dlp without downloading the media."""
+    base_opts = {**_base_ydl_opts(), "skip_download": True}
     attempts = [
         base_opts,
         {
             **base_opts,
             "extractor_args": {
-                "youtube": {"player_client": ["android_vr", "web_safari", "ios", "web"]}
+                "youtube": {"player_client": ["tv", "mweb", "android_vr", "web"]}
             },
         },
     ]
@@ -302,9 +310,7 @@ def run_conversion_job(job_id: str) -> None:
             final_filename = build_mp3_filename(title, author)
             raw_template = str(work_dir / "source.%(ext)s")
             ydl_opts = {
-                "quiet": True,
-                "no_warnings": True,
-                "noplaylist": True,
+                **_base_ydl_opts(),
                 "format": "bestaudio/best",
                 "outtmpl": raw_template,
                 "progress_hooks": [progress_hook],
@@ -368,9 +374,7 @@ def run_conversion_job(job_id: str) -> None:
                 f"best[height<={target_height}]/best"
             )
             ydl_opts = {
-                "quiet": True,
-                "no_warnings": True,
-                "noplaylist": True,
+                **_base_ydl_opts(),
                 "format": fmt_selector,
                 "merge_output_format": "mp4",
                 "outtmpl": raw_template,

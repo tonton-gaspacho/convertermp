@@ -41,3 +41,17 @@ COVER_SIZE = (500, 500)
 # Temporary directory for conversion jobs
 TEMP_ROOT = Path(os.getenv("FULL_CONVERTER_TMP", Path.home() / ".full_converter_tmp"))
 JOB_TTL_SECONDS = int(os.getenv("JOB_TTL_SECONDS", "1800"))  # 30 minutes
+
+
+def get_cookies_file() -> Path | None:
+    """
+    If YOUTUBE_COOKIES or YTDLP_COOKIES is provided in environment (Netscape cookies.txt format),
+    persist it to TEMP_ROOT/cookies.txt and return its path for yt-dlp.
+    """
+    raw_cookies = (os.getenv("YOUTUBE_COOKIES") or os.getenv("YTDLP_COOKIES") or "").strip()
+    if not raw_cookies:
+        return None
+    TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+    cookies_path = TEMP_ROOT / "cookies.txt"
+    cookies_path.write_text(raw_cookies + "\n", encoding="utf-8")
+    return cookies_path
